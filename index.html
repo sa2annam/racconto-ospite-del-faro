@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'ospite del faro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--u:4.5px;--night:#0F1B2D;--paper:#F4ECD8;--ink:#2A2118;--gold:#D9A441;--rust:#9A3412}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% 40%,#1B2C47 0%,#0F1B2D 60%,#09111E 100%);color:#EDE6D6;font-family:Lora,Georgia,serif;display:flex;flex-direction:column;overflow-x:hidden}
+.top{text-align:center;color:#B3B8C2;font-size:14px;padding:14px 16px 0;letter-spacing:.04em}
+#book{flex:1;width:100%;min-height:0;position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;perspective:calc(520*var(--u));touch-action:pan-y}
+.slot{position:absolute;top:0;width:calc(100*var(--u));height:calc(140*var(--u));z-index:1}
+.leaf{position:absolute;top:0;width:calc(100*var(--u));height:calc(140*var(--u));transform-style:preserve-3d;transform-origin:left center;z-index:5;pointer-events:none;will-change:transform}
+.strip{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:left center;will-change:transform}
+.face{position:absolute;left:0;top:0;height:100%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.b{transform:rotateY(180deg)}
+.face .holder{position:absolute;top:0;height:100%;width:calc(100*var(--u))}
+.shade{position:absolute;inset:0;background:#1a1208;opacity:0;pointer-events:none}
+.cast{position:absolute;top:0;width:calc(100*var(--u));height:100%;z-index:3;pointer-events:none;opacity:0}
+.cast.r{left:0;background:linear-gradient(90deg,rgba(20,12,4,.45),rgba(20,12,4,0) 70%)}
+.cast.l{left:0;background:linear-gradient(270deg,rgba(20,12,4,.45),rgba(20,12,4,0) 70%)}
+.gutter{position:absolute;top:0;height:100%;width:calc(1*var(--u));background:rgba(0,0,0,.25);z-index:2;pointer-events:none}
+nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:center;gap:20px;padding:12px 16px 20px}
+nav button{font:inherit;font-size:16px;min-height:44px;padding:0 24px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
+nav button:hover:not(:disabled){background:var(--gold);color:var(--night)}
+nav button:disabled{opacity:.3;cursor:default}
+button:focus-visible{outline:3px solid #2A6FDB;outline-offset:2px}
+#pos{min-width:90px;text-align:center;color:#B3B8C2;font-size:15px}
+
+/* pagine */
+.page{position:absolute;left:0;top:0;width:100%;height:100%;background:var(--paper);color:var(--ink);overflow:hidden}
+.page.sl{background:linear-gradient(90deg,#EFE5CC 0%,#F4ECD8 12%,#F4ECD8 82%,#DCCFAF 100%)}
+.page.sr{background:linear-gradient(270deg,#EFE5CC 0%,#F4ECD8 12%,#F4ECD8 82%,#DCCFAF 100%)}
+.page.hard{background:#1A2F4F;color:#F2D58E}
+.in{width:100%;height:100%;padding:calc(10*var(--u)) calc(9*var(--u));display:flex;flex-direction:column;font-size:calc(3.9*var(--u));line-height:1.55;position:relative}
+.in h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:calc(3.4*var(--u));letter-spacing:.2em;text-transform:uppercase;color:var(--rust);margin:0 0 calc(5*var(--u))}
+.in h3{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:calc(7.2*var(--u));line-height:1.12;margin:0 0 calc(4*var(--u))}
+.in p{margin:0 0 .9em}
+.in .cap::first-letter{font-family:Fraunces,Georgia,serif;font-weight:600;float:left;font-size:calc(13*var(--u));line-height:.8;padding:calc(1.2*var(--u)) calc(1.6*var(--u)) 0 0;color:var(--rust)}
+.in .q{font-style:italic;border-left:calc(.7*var(--u)) solid var(--rust);padding-left:calc(3.6*var(--u));margin:calc(2*var(--u)) 0 calc(4*var(--u))}
+.in .sub{font-style:italic;color:#6B5B45}
+.in.flow{padding-bottom:calc(13*var(--u));font-size:calc(3.6*var(--u))}
+.in.flow h2{margin-bottom:calc(4*var(--u))}
+.num{position:absolute;bottom:calc(4.5*var(--u));left:0;right:0;text-align:center;font-size:calc(3.1*var(--u));color:#8C7A5E}
+.big{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:calc(30*var(--u));line-height:1;color:var(--rust)}
+.ct{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:calc(7*var(--u));margin-top:calc(2*var(--u));color:var(--ink)}
+.cover{align-items:center;justify-content:center;text-align:center;border:calc(1.6*var(--u)) double #D9A441;margin:calc(4*var(--u));height:calc(100% - calc(8*var(--u)));width:calc(100% - calc(8*var(--u)));padding:calc(6*var(--u))}
+.cover h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:calc(10.5*var(--u));line-height:1.05;margin:calc(4*var(--u)) 0 calc(3*var(--u));color:#F2D58E}
+.cover .s{font-style:italic;font-size:calc(4*var(--u));color:#D9C9A0}
+.row{display:flex;gap:calc(2.5*var(--u));flex-wrap:wrap;margin-top:calc(3*var(--u))}
+.btn{font-family:Lora,Georgia,serif;font-size:max(15px,calc(3.9*var(--u)));min-height:max(42px,calc(10*var(--u)));padding:0 calc(5*var(--u));border-radius:999px;border:calc(.5*var(--u)) solid var(--rust);background:transparent;color:var(--rust);cursor:pointer}
+.btn:hover:not(:disabled){background:var(--rust);color:#FFF}
+.btn.solid{background:var(--rust);color:#FFF}
+.btn.solid:hover:not(:disabled){background:#7C2A0E}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible{outline:3px solid #2A6FDB;outline-offset:2px}
+.ask{padding:calc(2.4*var(--u)) 0;border-top:calc(.3*var(--u)) solid #CDBE9B}
+.ask:last-of-type{border-bottom:calc(.3*var(--u)) solid #CDBE9B;margin-bottom:calc(3*var(--u))}
+.ask .t{display:block;font-size:calc(4.2*var(--u));margin-bottom:calc(1.6*var(--u))}
+.ask .row{margin:0}
+.ask .btn{min-height:max(38px,calc(8.6*var(--u)));padding:0 calc(4.4*var(--u));border-color:#B5A47E;color:var(--ink)}
+.ask .btn[aria-pressed="true"]{background:var(--rust);border-color:var(--rust);color:#FFF}
+ul.sum{list-style:none;padding:0;margin:0 0 calc(3*var(--u))}
+ul.sum li{display:flex;justify-content:space-between;gap:calc(3*var(--u));padding:calc(2.4*var(--u)) 0;border-top:calc(.3*var(--u)) solid #CDBE9B}
+ul.sum li span:last-child{color:var(--rust);font-weight:500}
+.orn{text-indent:.5em;text-align:center;color:#8C7A5E;letter-spacing:.5em;margin-top:auto;padding-top:calc(2*var(--u))}
+.noscript{padding:40px;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">Trascina l'angolo di una pagina, oppure clicca sui bordi, per sfogliare</div>
+<div id="book" aria-label="Libro: L'ospite del faro"></div>
+<nav>
+<button id="prev" type="button">Indietro</button>
+<span id="pos" aria-live="polite"></span>
+<button id="next" type="button">Avanti</button>
+</nav>
+<noscript><div class="noscript">Questa storia richiede JavaScript per essere sfogliata.</div></noscript>
+
+<div id="pages" hidden>
+
+<!-- 0 copertina -->
+<div class="page hard"><div class="in cover">
+<div class="orn" aria-hidden="true" style="margin:0;font-size:calc(6*var(--u));color:#D9A441">&#9733;</div>
+<h1>L'ospite del faro</h1>
+<div class="s">Un racconto da sfogliare</div>
+</div></div>
+
+<!-- 13-14 domanda -->
+<div class="page" data-role="q"><div class="in" style="justify-content:center">
+<h2>E adesso?</h2>
+<h3 data-t="domandaTitolo"></h3>
+<p class="sub" data-t="domandaSotto"></p>
+</div></div>
+<div class="page"><div class="in" style="justify-content:center">
+<p class="sub" data-t="domandaScegli"></p>
+<div class="row" style="flex-direction:column;align-items:flex-start">
+<button class="btn solid" id="q-yes" type="button" data-t="btnSi"></button>
+<button class="btn" id="q-no" type="button" data-t="btnNo"></button>
+</div>
+</div></div>
+
+<!-- 15-16 proposta -->
+<div class="page" data-role="a"><div class="in" style="justify-content:center">
+<h2>Lucia risponde</h2>
+<h3 data-t="ireneTitolo"></h3>
+<p class="q" data-t="ireneMessaggio"></p>
+</div></div>
+<div class="page"><div class="in" style="justify-content:center">
+<p class="sub" data-t="ireneSotto"></p>
+<div class="row"><button class="btn solid" id="ask-go" type="button" data-t="btnContinua"></button></div>
+</div></div>
+
+<!-- 17-18 conferma -->
+<div class="page" data-role="c"><div class="in" style="justify-content:center">
+<h2>Ultima domanda</h2>
+<h3 data-t="confermaTitolo"></h3>
+<p class="sub" data-t="confermaSotto"></p>
+</div></div>
+<div class="page"><div class="in" style="justify-content:center">
+<p class="sub" data-t="confermaDomanda"></p>
+<div class="row" style="flex-direction:column;align-items:flex-start">
+<button class="btn solid" id="c-yes" type="button" data-t="btnConfermo"></button>
+<button class="btn" id="c-no" type="button" data-t="btnRipenso"></button>
+</div>
+</div></div>
+
+<!-- 19-20 finale sì -->
+<div class="page" data-role="y"><div class="in" style="justify-content:center">
+<h3 data-t="finaleSiTitolo"></h3>
+<p id="yes-text" data-t="finaleSiTesto"></p>
+</div></div>
+<div class="page"><div class="in" style="justify-content:center">
+<p class="sub" data-t="grazie"></p>
+<div class="row" style="flex-direction:column;align-items:flex-start"><a class="btn solid" id="wa-yes" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" data-t="btnWhatsapp"></a><button class="btn" id="r1" type="button">Ricomincia</button></div>
+</div></div>
+
+<!-- 21-22 finale no -->
+<div class="page" data-role="n"><div class="in" style="justify-content:center">
+<h3 data-t="finaleNoTitolo"></h3>
+<p data-t="finaleNoTesto"></p>
+</div></div>
+<div class="page"><div class="in" style="justify-content:center">
+<p class="sub" data-t="grazie"></p>
+<div class="row" style="flex-direction:column;align-items:flex-start"><a class="btn solid" id="wa-no" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" data-t="btnWhatsapp"></a><button class="btn" id="r2" type="button">Ricomincia</button></div>
+</div></div>
+
+<!-- 23 retro -->
+<div class="page hard"><div class="in cover"><div class="s">Fine</div></div></div>
+</div>
+
+<script>
+(function(){
+/* ===================== LA STORIA =====================
+   Ogni capitolo ha un titolo e una lista di paragrafi.
+   Le pagine si impaginano da sole: se un capitolo è lungo, continua sulla pagina dopo.
+   Per i dialoghi usa « » (non le virgolette dritte). */
+var STORIA=[
+ {t:"La luce",p:[
+  "Su una scogliera dall'altra parte della costa viveva Michele, il guardiano del faro. Ogni sera, quando ormai il sole si era nascosto in città e la luna aveva iniziato a osservare tutti rincasare, accendeva la lampada ad olio e saliva le sue solite quattro rampe di scale. Ogni tanto si fermava ad osservare, mentre saliva, le luci in lontananza che sembravano solo un ammasso di lucciole. Si sedeva vicino alla finestra e respirava il silenzio della sua casa.",
+  "Non si sentiva solo, aveva gli uccellini, le onde, il rumore di qualche barca, di qualche animale selvatico che si aggirava per la scogliera, che aveva deciso dalla città di fargli compagnia. Non c'era la frenesia della città, ma c'era solo una silenziosa quiete."]},
+ {t:"La tempesta",p:[
+  "Era una sera di dicembre, quando la quiete decise di essere spezzata da delle lacrime troppo rumorose che battevano sul tetto in legno. Sentiva l'odore di pioggia, sentiva il vento che portava la salsedine vicino a sé.",
+  "Affacciato alla finestra vide una luce che si muoveva. E non era della città, c'era qualcuno sulla scogliera. Vide la luce man mano arrivare verso di sé fino ad udire quattro colpi di cui gli ultimi tre ravvicinati. Se non fosse stato in silenzio non li avrebbe neanche sentiti. Sembravano timidi, quasi a chiedere il permesso."]},
+ {t:"L'ospite",p:[
+  "Sulla soglia c'era una ragazza fradicia, con uno zaino più grande di lei, un cappuccio che a malapena le copriva i capelli, il naso rosso dal freddo e un tremolio che le prendeva tutto il corpo.",
+  "«Scusi il disturbo. La mia barca ha preso un'onda e si è rotta. Non so dove passare la notte. Posso stare qui? Non faccio rumore, occupo meno spazio possibile.»",
+  "Michele non sapeva cosa dire, difficilmente aveva ospiti a casa.",
+  "«Entra, che accendiamo il camino.»"]},
+ {t:"La notte",p:[
+  "Mangiarono pane e formaggio, ciò che aveva da offrire Michele. La ragazza si chiamava Lucia. Aveva una mappa di carta, con le tracce di tante piegature, un po' bagnata e resa viva dai segni a matita. Stava girando per l'Italia, in cerca di un posto da chiamare casa, che non fosse il luogo dove era cresciuta. Un luogo che avesse qualcosa da darle e delle storie da ascoltare.",
+  "Michele le raccontò della sua vita, della vita che aveva scelto e della famiglia che continuava a seguire da lontano.",
+  "Lucia gli raccontò dei porti, dei treni presi e della capacità di addormentarsi in treno e in barca, ma solo guidata da altri.",
+  "Per la prima volta da tempo quelle mura si animarono di chiacchiere."]},
+ {t:"L'alba",p:[
+  "Al mattino la tempesta era sparita, come se la notte prima non ci fosse mai stata. Il mare era una tavola, il cielo era azzurro senza nessun batuffolo carico di pioggia.",
+  "Michele guardò dall'ultimo piano la ragazza riparare la barca con dei chiodi e un po' di legna. Aveva detto che sarebbe stato momentaneo, in attesa di raggiungere la costa. Michele guardò la sua casa, il divano dove aveva dormito la ragazza, e per la prima volta tutto gli sembrò così enorme e così vuoto."]},
+ {t:"Il ritorno",p:[
+  "Lucia andò da lui prima di andare via.",
+  "«Grazie di tutto, davvero. Vorrei poterti dare qualcosa per ricambiare. Anche perché mi hai dato un tetto, hai condiviso del cibo con me.»",
+  "Michele la guardò, sinceramente colpito.",
+  "«Torna, basta questo.»",
+  "Da quella sera, il guardiano apparecchiava sempre per due, in attesa che qualcuno bussasse. Soprattutto nei giorni di tempesta, gli sembrava di sentire dei colpi al portone, dei passi leggeri lungo la scala e di sentire l'odore di sorpresa."]}
+];
+/* ====================================================== */
+
+/* ===================== TESTI DA MODIFICARE =====================
+   Cambia solo il testo tra gli apici. Per scrivere un apostrofo dentro
+   un testo usa ’ (apostrofo curvo) al posto di ' */
+var TESTI={
+  /* La domanda al lettore */
+  domandaTitolo:'Se Lucia bussasse alla tua porta, la ospiteresti?',
+  domandaSotto:'Una notte, un camino acceso, pane e formaggio.',
+  domandaScegli:'Scegli una risposta:',
+  btnSi:'Sì, la ospiterei',
+  btnNo:'No, non posso',
+
+  /* Il messaggio di Lucia */
+  ireneTitolo:'Grazie! Una cosa, però',
+  ireneMessaggio:'«Non ti preoccupare di darmi da mangiare, cioè so che è impegnativo e anche tu hai i tuoi impegni e la tua famiglia. Vorrei restare fino a domenica, poi giuro che me ne vado e ci vedremo il prossimo anno. Sabato penso di andare a vedere qualche casa, e ho già guardato i pullman e come spostarmi da lì, così non do alcun fastidio. Come se non ci fossi.»',
+  ireneSotto:'Se per te va bene, andiamo avanti.',
+  btnContinua:'Va bene, continua',
+
+  /* La conferma */
+  confermaTitolo:'Confermi?',
+  confermaSotto:'',
+  confermaDomanda:'Vuoi davvero ospitarla?',
+  btnConfermo:'Sì, confermo',
+  btnRipenso:'No, ci ripenso',
+
+  /* Finale se la risposta è sì */
+  finaleSiTitolo:'Affare fatto!',
+  finaleSiTesto:'Lucia resta e rischiate di dover lavorare insieme. A tuo rischio e pericolo.',
+
+  /* Finale se la risposta è no */
+  finaleNoTitolo:'Nessun problema',
+  finaleNoTesto:'Lucia capisce e ti ringrazia lo stesso.',
+
+  /* Ultime pagine */
+  grazie:'Grazie per essere arrivata alla fine.',
+  btnWhatsapp:'Manda la risposta su WhatsApp',
+
+  /* Messaggi WhatsApp che si aprono già scritti */
+  whatsappSi:'Ciao! Ho letto la storia. La mia risposta è sì: puoi restare quanto vuoi scema.',
+  whatsappNoDomanda:'Ciao! Ho letto la storia. La mia risposta è no, mi dispiace.',
+  whatsappNoConferma:'Ciao! Ho letto la storia. Ci ho pensato e la mia risposta è no, mi dispiace.'
+};
+/* ================================================================ */
+
+/* IMPOSTAZIONI: numero WhatsApp con prefisso internazionale e senza + (es. 393331234567). Se resta vuoto, chi legge sceglie a chi mandarlo. */
+var WA_NUMBER='';
+var NOME='';
+function whenReady(cb){
+  var done=false;function f(){if(!done){done=true;cb()}}
+  try{
+    Promise.all(['400 20px Lora','italic 400 20px Lora','500 20px Lora','600 20px Fraunces','italic 600 20px Fraunces'].map(function(x){return document.fonts.load(x)})).then(f,f);
+  }catch(e){f()}
+  setTimeout(f,2500);
+}
+whenReady(function(){
+var N=14,CURVE=7,DUR=850,TOTAL=24;
+[].forEach.call(document.querySelectorAll('#pages [data-t]'),function(el){el.textContent=TESTI[el.getAttribute('data-t')]||''});
+var store=document.getElementById('pages');
+
+/* ---------- impaginazione automatica della storia ---------- */
+(function(){
+  var firstQ=store.querySelector('[data-role="q"]');
+  var meas=document.createElement('div');
+  meas.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;--u:4.5px;width:calc(100*var(--u));height:calc(140*var(--u))';
+  document.body.appendChild(meas);
+  var ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+  function mkPage(head){
+    var pg=document.createElement('div');pg.className='page sr';
+    var inn=document.createElement('div');inn.className='in flow';pg.appendChild(inn);
+    if(head){var h=document.createElement('h2');h.textContent=head;inn.appendChild(h)}
+    return pg;
+  }
+  function mkP(text,cap){var p=document.createElement('p');if(cap)p.className='cap';p.textContent=text;return p}
+  function fits(pg){
+    var i=pg.firstChild,r=i.getBoundingClientRect(),l=i.lastElementChild;
+    if(!l)return true;
+    var pb=parseFloat(getComputedStyle(i).paddingBottom)||0;
+    return l.getBoundingClientRect().bottom<=r.bottom-pb+0.5;
+  }
+  var out=[];
+  STORIA.forEach(function(ch,ci){
+    var pg=mkPage((ROM[ci]||ci+1)+'. '+ch.t),first=true;
+    meas.appendChild(pg);
+    function base(){return pg.querySelector('h2')?1:0}
+    function newPage(){out.push(pg);meas.removeChild(pg);pg=mkPage(null);meas.appendChild(pg)}
+    ch.p.forEach(function(txt){
+      var inn=pg.firstChild,el=mkP(txt,first);inn.appendChild(el);
+      if(fits(pg)){first=false;return}
+      inn.removeChild(el);
+      if(inn.children.length>base()){
+        newPage();inn=pg.firstChild;el=mkP(txt,false);inn.appendChild(el);
+        if(fits(pg)){first=false;return}
+        inn.removeChild(el);
+      }
+      /* paragrafo più lungo di una pagina: si divide per frasi */
+      var parts=txt.match(/[^.!?»]+[.!?»]*\s*/g)||[txt],buf='';
+      el=mkP('',first);pg.firstChild.appendChild(el);
+      parts.forEach(function(sn){
+        el.textContent=(buf+sn).trim();
+        if(!fits(pg)&&buf){
+          el.textContent=buf.trim();newPage();
+          el=mkP('',false);pg.firstChild.appendChild(el);buf=sn;el.textContent=buf.trim();
+        }else buf+=sn;
+      });
+      first=false;
+    });
+    out.push(pg);meas.removeChild(pg);
+  });
+  if(out.length%2===1){var bl=mkPage(null);var o=document.createElement('div');o.className='orn';o.setAttribute('aria-hidden','true');o.style.cssText='margin:auto 0';o.textContent='· · ·';bl.firstChild.appendChild(o);out.push(bl)}
+  out.forEach(function(p){store.insertBefore(p,firstQ)});
+  document.body.removeChild(meas);
+})();
+var pages=[].slice.call(store.querySelectorAll(':scope > .page'));
+TOTAL=pages.length;
+pages.forEach(function(pg,i){
+  if(pg.classList.contains('hard'))return;
+  var n=document.createElement('div');n.className='num';n.textContent=i;pg.firstChild.appendChild(n);
+});
+var IDX={};['q','a','c','y','n'].forEach(function(r){IDX[r]=pages.indexOf(store.querySelector('[data-role="'+r+'"]'))});
+var book=document.getElementById('book');
+var prev=document.getElementById('prev'),next=document.getElementById('next'),pos=document.getElementById('pos');
+function $(id){return document.getElementById(id)}
+var phase='story',answers={};
+var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* stage */
+var stage=document.createElement('div');stage.className='stage';
+var slotL=document.createElement('div');slotL.className='slot';
+var slotR=document.createElement('div');slotR.className='slot';
+var gut=document.createElement('div');gut.className='gutter';
+var castL=document.createElement('div');castL.className='cast l';
+var castR=document.createElement('div');castR.className='cast r';
+slotL.appendChild(castL);slotR.appendChild(castR);
+stage.appendChild(slotL);stage.appendChild(slotR);stage.appendChild(gut);
+book.appendChild(stage);
+
+var land=true,pw=300,cur=0,busy=false,drag=null,anim=null;
+
+/* posizioni: landscape = spread 0..12 ; portrait = pagina 0..23 */
+function spreadOfPage(i){return i===0?0:Math.ceil(i/2)}
+function maxPos(){return land?Math.ceil((TOTAL-1)/2):TOTAL-1}
+function pagesOf(p){
+  if(land){var l=p>0?2*p-1:null,r=2*p<TOTAL?2*p:null;return {L:l,R:r}}
+  return {L:null,R:p};
+}
+function posOfPage(i){return land?spreadOfPage(i):i}
+function limitSpread(){return spreadOfPage({story:IDX.q,ask:IDX.a,asks:IDX.c,confirm:IDX.c,yes:IDX.y,no:IDX.n}[phase])}
+function ok(k){if(phase==='no')return k<=spreadOfPage(IDX.q)||k===spreadOfPage(IDX.n);return k<=limitSpread()}
+function posOk(p){return ok(land?p:spreadOfPage(p))}
+function canGo(dir){var t=cur+dir;return t>=0&&t<=maxPos()&&posOk(t)}
+
+function layout(){
+  var W=book.clientWidth,H=book.clientHeight-8;
+  land=W/H>=1.15;
+  var byW=land?W/2:W,byH=H/1.4;
+  pw=Math.max(120,Math.min(byW*(land?0.98:0.94),byH,520));
+  var u=pw/100;
+  document.documentElement.style.setProperty('--u',u.toFixed(3)+'px');
+  var sw=land?2*pw:pw,sh=1.4*pw;
+  stage.style.perspective=(land?900:1500)*u+'px';stage.style.perspectiveOrigin=land?'50% 50%':'0% 50%';
+  stage.style.width=sw+'px';stage.style.height=sh+'px';
+  stage.style.marginLeft=(-sw/2)+'px';stage.style.marginTop=(-sh/2)+'px';
+  slotL.style.left='0px';slotL.style.display=land?'block':'none';
+  slotR.style.left=(land?pw:0)+'px';
+  gut.style.left=(land?pw:0)+'px';gut.style.display=land?'block':'none';
+}
+function put(slot,idx,side){
+  var old=slot.querySelector(':scope > .page');if(old&&old!==pages[idx]){store.appendChild(old)}
+  if(idx==null)return;
+  var el=pages[idx];el.classList.remove('sl','sr');el.classList.add(side);
+  if(el.parentNode!==slot)slot.insertBefore(el,slot.firstChild);
+}
+function render(p){
+  var s=pagesOf(p);
+  put(slotL,s.L,'sl');put(slotR,s.R,'sr');
+  castL.style.opacity=0;castR.style.opacity=0;
+  slotR.style.visibility='visible';
+  if(!land)slotR.style.left='0px';
+}
+function status(){
+  var i=land?(cur===0?0:2*cur-1):cur;
+  prev.disabled=busy||!canGo(-1);next.disabled=busy||!canGo(1);
+  var pg=land?pagesOf(cur):{R:cur};
+  var n=pg.R!=null?pg.R:pg.L;
+  pos.textContent=n===0?'Copertina':(n===TOTAL-1?'Fine':(land&&pg.L!=null&&pg.R!=null?'Pagine '+pg.L+'–'+pg.R:'Pagina '+n));
+}
+
+/* foglio */
+function clone(idx,side){
+  if(idx==null)return null;
+  var c=pages[idx].cloneNode(true);
+  [].forEach.call(c.querySelectorAll('[id]'),function(e){e.removeAttribute('id')});
+  c.classList.remove('sl','sr');c.classList.add(side);return c;
+}
+function buildLeaf(frontIdx,backIdx){
+  var leaf=document.createElement('div');leaf.className='leaf';
+  var sw=pw/N,parent=leaf,strips=[];
+  var fc=clone(frontIdx,'sr'),bc=clone(backIdx,'sl');
+  for(var i=0;i<N;i++){
+    var st=document.createElement('div');st.className='strip';
+    st.style.left=(i===0?0:(pw/N))+'px';st.style.width=(sw+(i<N-1?1:0))+'px';
+    var f=document.createElement('div');f.className='face f';f.style.width=(sw+(i<N-1?1:0))+'px';
+    var fh=document.createElement('div');fh.className='holder';fh.style.left=(-i*sw)+'px';
+    if(fc)fh.appendChild(i===0?fc:fc.cloneNode(true));
+    else{fh.style.background='#EFE5CC'}
+    var fs=document.createElement('div');fs.className='shade';
+    f.appendChild(fh);f.appendChild(fs);
+    st.appendChild(f);
+    if(land){
+      var b=document.createElement('div');b.className='face b';b.style.width=(sw+(i<N-1?1:0))+'px';
+      var bh=document.createElement('div');bh.className='holder';bh.style.left=(-(pw-(i+1)*sw))+'px';
+      if(bc)bh.appendChild(i===0?bc:bc.cloneNode(true));else bh.style.background='#EFE5CC';
+      var bs=document.createElement('div');bs.className='shade';
+      b.appendChild(bh);b.appendChild(bs);st.appendChild(b);
+    }
+    parent.appendChild(st);parent=st;strips.push(st);
+  }
+  leaf.style.left=(land?pw:0)+'px';
+  return {leaf:leaf,strips:strips};
+}
+function setT(t){
+  var a=anim;if(!a)return;a.t=t;
+  var curve=CURVE*Math.sin(Math.PI*t);
+  a.leaf.style.transform='rotateY('+(-180*t).toFixed(2)+'deg)';
+  var base=-180*t;
+  for(var i=0;i<N;i++){
+    var st=a.strips[i];
+    if(i>0)st.style.transform='rotateY('+curve.toFixed(2)+'deg)';
+    var ang=(base+i*curve)*Math.PI/180;
+    var al=(0.5-0.5*Math.abs(Math.cos(ang)))*0.55+ (i/N)*0.05*Math.sin(Math.PI*t);
+    var sh=st.querySelectorAll(':scope > .face > .shade');
+    for(var k=0;k<sh.length;k++)sh[k].style.opacity=al.toFixed(3);
+  }
+  var cs=Math.sin(Math.PI*t);
+  castR.style.opacity=(a.forward?(1-t):t)*cs*1.6>1?1:((a.forward?(1-t):t)*cs*1.6).toFixed(3);
+  castL.style.opacity=(a.forward?t:(1-t))*cs*1.6>1?1:((a.forward?t:(1-t))*cs*1.6).toFixed(3);
+}
+function begin(a,b){
+  var forward=b>a,A=pagesOf(a),B=pagesOf(b);
+  var front,back;
+  if(land){front=forward?A.R:B.R;back=forward?B.L:A.L}else{front=forward?a:b;back=null}
+  var lf=buildLeaf(front,back);
+  /* sotto: pagine che si scoprono */
+  if(forward){put(slotL,land?A.L:null,'sl');put(slotR,land?B.R:b,'sr')}
+  else{put(slotL,land?B.L:null,'sl');put(slotR,land?A.R:a,'sr')}
+  stage.appendChild(lf.leaf);
+  anim={leaf:lf.leaf,strips:lf.strips,forward:forward,a:a,b:b,t:forward?0:1};
+  castR.style.opacity=0;castL.style.opacity=0;
+  setT(anim.t);
+}
+function finish(complete){
+  var a=anim;if(!a)return;
+  stage.removeChild(a.leaf);
+  cur=complete?a.b:a.a;anim=null;busy=false;
+  render(cur);status();
+}
+function ease(x){return x<.5?2*x*x:1-2*(1-x)*(1-x)}
+function run(to,cb){
+  var a=anim,from=a.t,d=Math.abs(to-from)*DUR+120,t0=performance.now();
+  busy=true;status();
+  (function step(now){
+    var k=Math.min(1,(now-t0)/d);
+    setT(from+(to-from)*ease(k));
+    if(k<1)requestAnimationFrame(step);else cb();
+  })(t0);
+  requestAnimationFrame(function s2(now){});
+}
+function flipTo(p){
+  if(busy||p===cur||p<0||p>maxPos())return;
+  if(reduce){cur=p;render(cur);status();return}
+  busy=true;begin(cur,p);
+  var fw=p>cur;
+  run(fw?1:0,function(){finish(true)});
+}
+function flipToPage(i){flipTo(posOfPage(i))}
+function step(dir){if(canGo(dir))flipTo(cur+dir)}
+function wa(id,msg){var a=$(id);a.href='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);if(NOME)a.textContent='Manda la risposta a '+NOME+' su WhatsApp'}
+function go(page,ph){phase=ph;status();setTimeout(function(){flipToPage(page)},50)}
+prev.onclick=function(){step(-1)};next.onclick=function(){step(1)};
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);
+});
+
+/* trascinamento */
+var span=function(){return land?1.8*pw:1.0*pw};
+stage.addEventListener('pointerdown',function(e){
+  if(busy)return;
+  if(e.target.closest('button,a'))return;
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,dir:0,rect:stage.getBoundingClientRect()};
+});
+window.addEventListener('pointermove',function(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved){
+    if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return;
+    var dir=dx<0?1:-1;
+    if(!canGo(dir)){drag=null;return}
+    drag.moved=true;drag.dir=dir;busy=true;
+    begin(cur,cur+dir);
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  }
+  var f=Math.min(1,Math.abs(dx)/span());
+  drag.f=f;
+  setT(drag.dir>0?f:1-f);
+});
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  var d=drag;drag=null;
+  if(d.moved){
+    var fw=d.dir>0,t=anim.t;
+    var complete=fw?t>.3:t<.7;
+    run(complete?(fw?1:0):(fw?0:1),function(){finish(complete)});
+  }else if(e.type==='pointerup'&&!e.target.closest('button,a')){
+    var r=d.rect,x=e.clientX-r.left;
+    if(x>r.width/2)step(1);else step(-1);
+  }
+}
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+
+function relayout(){
+  var keep=cur;
+  if(anim){stage.removeChild(anim.leaf);anim=null;busy=false}
+  var wasLand=land;layout();
+  if(wasLand!==land){cur=posOfPageFrom(keep,wasLand)}
+  if(cur>maxPos())cur=maxPos();
+  render(cur);status();
+}
+function posOfPageFrom(p,wasLand){
+  if(wasLand){var pg=p===0?0:2*p-1+0;return land?p:(p===0?0:Math.min(TOTAL-1,2*p))}
+  return land?spreadOfPage(p):p;
+}
+new ResizeObserver(function(){relayout()}).observe(book);
+
+/* ---------- scelte ---------- */
+$('q-yes').onclick=function(){go(IDX.a,'ask')};
+$('q-no').onclick=function(){wa('wa-no',TESTI.whatsappNoDomanda);go(IDX.n,'no')};
+$('ask-go').onclick=function(){go(IDX.c,'confirm')};
+$('c-yes').onclick=function(){
+  wa('wa-yes',TESTI.whatsappSi);
+  go(IDX.y,'yes');
+};
+$('c-no').onclick=function(){wa('wa-no',TESTI.whatsappNoConferma);go(IDX.n,'no')};
+function reset(){
+  answers={};phase='story';
+  flipToPage(0);
+}
+$('r1').onclick=reset;$('r2').onclick=reset;
+
+layout();render(cur);status();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){});
+window.__e={flipTo:flipTo,cur:function(){return cur},step:step,pages:function(){return pages.length}};
+});
+})();
+</script>
+</body>
+</html>
