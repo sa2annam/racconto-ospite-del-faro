@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L'ospite del faro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
 <style>
 :root{--u:4.5px;--night:#0F1B2D;--paper:#F4ECD8;--ink:#2A2118;--gold:#D9A441;--rust:#9A3412}
 *{box-sizing:border-box}
@@ -38,19 +38,19 @@ button:focus-visible{outline:3px solid #2A6FDB;outline-offset:2px}
 .page.sr{background:linear-gradient(270deg,#EFE5CC 0%,#F4ECD8 12%,#F4ECD8 82%,#DCCFAF 100%)}
 .page.hard{background:#1A2F4F;color:#F2D58E}
 .in{width:100%;height:100%;padding:calc(10*var(--u)) calc(9*var(--u));display:flex;flex-direction:column;font-size:calc(3.9*var(--u));line-height:1.55;position:relative}
-.in h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:calc(3.4*var(--u));letter-spacing:.2em;text-transform:uppercase;color:var(--rust);margin:0 0 calc(5*var(--u))}
-.in h3{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:calc(7.2*var(--u));line-height:1.12;margin:0 0 calc(4*var(--u))}
+.in h2{font-family:Lora,Georgia,serif;font-weight:600;font-size:calc(3.4*var(--u));letter-spacing:.2em;text-transform:uppercase;color:var(--rust);margin:0 0 calc(5*var(--u))}
+.in h3{font-family:Lora,Georgia,serif;font-weight:600;font-size:calc(7.2*var(--u));line-height:1.12;margin:0 0 calc(4*var(--u))}
 .in p{margin:0 0 .9em}
-.in .cap::first-letter{font-family:Fraunces,Georgia,serif;font-weight:600;float:left;font-size:calc(13*var(--u));line-height:.8;padding:calc(1.2*var(--u)) calc(1.6*var(--u)) 0 0;color:var(--rust)}
+.in .cap::first-letter{font-family:Lora,Georgia,serif;font-weight:600;float:left;font-size:calc(13*var(--u));line-height:.8;padding:calc(1.2*var(--u)) calc(1.6*var(--u)) 0 0;color:var(--rust)}
 .in .q{font-style:italic;border-left:calc(.7*var(--u)) solid var(--rust);padding-left:calc(3.6*var(--u));margin:calc(2*var(--u)) 0 calc(4*var(--u))}
 .in .sub{font-style:italic;color:#6B5B45}
 .in.flow{padding-bottom:calc(13*var(--u));font-size:calc(3.6*var(--u))}
 .in.flow h2{margin-bottom:calc(4*var(--u))}
 .num{position:absolute;bottom:calc(4.5*var(--u));left:0;right:0;text-align:center;font-size:calc(3.1*var(--u));color:#8C7A5E}
-.big{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:calc(30*var(--u));line-height:1;color:var(--rust)}
-.ct{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:calc(7*var(--u));margin-top:calc(2*var(--u));color:var(--ink)}
+.big{font-family:Lora,Georgia,serif;font-weight:600;font-size:calc(30*var(--u));line-height:1;color:var(--rust)}
+.ct{font-family:Lora,Georgia,serif;font-style:italic;font-size:calc(7*var(--u));margin-top:calc(2*var(--u));color:var(--ink)}
 .cover{align-items:center;justify-content:center;text-align:center;border:calc(1.6*var(--u)) double #D9A441;margin:calc(4*var(--u));height:calc(100% - calc(8*var(--u)));width:calc(100% - calc(8*var(--u)));padding:calc(6*var(--u))}
-.cover h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:calc(10.5*var(--u));line-height:1.05;margin:calc(4*var(--u)) 0 calc(3*var(--u));color:#F2D58E}
+.cover h1{font-family:Lora,Georgia,serif;font-weight:600;font-size:calc(10.5*var(--u));line-height:1.05;margin:calc(4*var(--u)) 0 calc(3*var(--u));color:#F2D58E}
 .cover .s{font-style:italic;font-size:calc(4*var(--u));color:#D9C9A0}
 .row{display:flex;gap:calc(2.5*var(--u));flex-wrap:wrap;margin-top:calc(3*var(--u))}
 .btn{font-family:Lora,Georgia,serif;font-size:max(15px,calc(3.9*var(--u)));min-height:max(42px,calc(10*var(--u)));padding:0 calc(5*var(--u));border-radius:999px;border:calc(.5*var(--u)) solid var(--rust);background:transparent;color:var(--rust);cursor:pointer}
@@ -137,7 +137,7 @@ ul.sum li span:last-child{color:var(--rust);font-weight:500}
 </div></div>
 <div class="page"><div class="in" style="justify-content:center">
 <p class="sub" data-t="grazie"></p>
-<div class="row" style="flex-direction:column;align-items:flex-start"><a class="btn solid" id="wa-yes" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" data-t="btnWhatsapp"></a><button class="btn" id="r1" type="button">Ricomincia</button></div>
+<div class="row" style="flex-direction:column;align-items:flex-start"><a class="btn solid" id="wa-yes" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none" data-t="btnWhatsapp"></a><button class="btn" id="r1" type="button">Ricomincia</button></div>
 </div></div>
 
 <!-- 21-22 finale no -->
@@ -147,7 +147,7 @@ ul.sum li span:last-child{color:var(--rust);font-weight:500}
 </div></div>
 <div class="page"><div class="in" style="justify-content:center">
 <p class="sub" data-t="grazie"></p>
-<div class="row" style="flex-direction:column;align-items:flex-start"><a class="btn solid" id="wa-no" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" data-t="btnWhatsapp"></a><button class="btn" id="r2" type="button">Ricomincia</button></div>
+<div class="row" style="flex-direction:column;align-items:flex-start"><a class="btn solid" id="wa-no" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none" data-t="btnWhatsapp"></a><button class="btn" id="r2" type="button">Ricomincia</button></div>
 </div></div>
 
 <!-- 23 retro -->
@@ -238,7 +238,7 @@ var NOME='';
 function whenReady(cb){
   var done=false;function f(){if(!done){done=true;cb()}}
   try{
-    Promise.all(['400 20px Lora','italic 400 20px Lora','500 20px Lora','600 20px Fraunces','italic 600 20px Fraunces'].map(function(x){return document.fonts.load(x)})).then(f,f);
+    Promise.all(['400 20px Lora','italic 400 20px Lora','500 20px Lora','600 20px Lora'].map(function(x){return document.fonts.load(x)})).then(f,f);
   }catch(e){f()}
   setTimeout(f,2500);
 }
